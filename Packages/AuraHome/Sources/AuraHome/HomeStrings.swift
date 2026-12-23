@@ -8,6 +8,8 @@ enum HomeStrings {
     static let morning = tr("Buenos días"), afternoon = tr("Buenas tardes"), evening = tr("Buenas noches")
     static let quiet = tr("Todo en calma")
 
+    static let moveBefore = tr("Mover antes"), moveAfter = tr("Mover después")
+
     // Temporizador
     static let timer = tr("Temporizador")
     static let timerPaused = tr("En pausa"), timerRunning = tr("En marcha"), timerDone = tr("Terminado")

@@ -58,6 +58,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var moduleOrder: [NotchModule] = NotchModule.allCases
     /// El portapapeles lee lo que copias: empieza apagado y se activa a propósito.
     public var disabledModules: Set<NotchModule> = [.clipboard]
+    /// Tarjetas de Inicio en el orden en que se han colocado (vacío = el de fábrica). Lo interpreta `HomeModel.fullOrder`.
+    public var homeOrder: [String] = []
     // Apariencia
     public var accentTheme: AccentTheme = .system
     public var compactTextWidth: CompactTextWidth = .normal

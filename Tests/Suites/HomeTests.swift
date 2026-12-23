@@ -112,6 +112,30 @@ private let t0 = Date(timeIntervalSince1970: 1_792_000_000)  // instante fijo pa
     j.hasUsage = true
     t.expect(HomeModel.cards(j) == [.timer, .media, .event, .clipboard, .usage, .shelf], "todas, orden fijo")
 
+    // Colocación de tarjetas
+    let def = HomeModel.fullOrder([])
+    t.expect(def == [.media, .timer, .event, .clipboard, .usage, .shelf], "orden de fábrica")
+    t.expect(HomeModel.fullOrder(["shelf", "nada", "shelf"]) == [.shelf, .media, .timer, .event, .clipboard, .usage], "orden guardado: sin desconocidas ni repetidas, con las que faltan")
+    t.expect(HomeModel.merge([.shelf, .media, .event], into: [.media, .timer, .event, .clipboard, .usage, .shelf]) == [.shelf, .timer, .media, .clipboard, .usage, .event],
+             "mover visibles no toca las ocultas")
+    let hs = Dictionary(uniqueKeysWithValues: HomeCard.allCases.map { ($0, CGFloat($0 == .media ? 88 : 60)) })
+    let shown: [HomeCard] = [.media, .event, .clipboard, .usage]
+    let fr = HomeModel.frames(shown, width: 508, spacing: 8, heights: hs)
+    t.expect(fr[.clipboard] == CGRect(x: 258, y: 96, width: 250, height: 60) && fr[.usage] == CGRect(x: 0, y: 164, width: 508, height: 60), "parejas y última a todo el ancho")
+    func moving(_ c: HomeCard, _ x: CGFloat, _ y: CGFloat, _ o: [HomeCard]) -> [HomeCard] {
+        HomeModel.order(moving: c, to: CGPoint(x: x, y: y), in: o, width: 508, spacing: 8, heights: hs)
+    }
+    t.expect(moving(.usage, 60, 120, shown) == [.media, .usage, .event, .clipboard], "soltar en el hueco izquierdo")
+    t.expect(moving(.clipboard, 300, 20, shown) == [.clipboard, .media, .event, .usage], "soltar arriba del todo")
+    t.expect(moving(.media, 200, 400, shown).last == .media, "soltar por debajo de todo → última")
+    let stable = HomeCard.defaultOrder.allSatisfy { c in
+        stride(from: CGFloat(0), to: 508, by: 23).allSatisfy { x in stride(from: CGFloat(0), to: 420, by: 17).allSatisfy { y in
+            let once = moving(c, x, y, def)
+            return moving(c, x, y, once) == once
+        } }
+    }
+    t.expect(stable, "con el puntero quieto el orden no cambia")
+
     // Calendario: solo con servicio ya listo; sin permiso o cargando no aparece.
     let ev = CalendarEvent(id: "1", title: "Reunión", start: t0.addingTimeInterval(600), end: t0.addingTimeInterval(1800), calendarTitle: "Trabajo")
     let past = CalendarEvent(id: "0", title: "Pasado", start: t0.addingTimeInterval(-3600), end: t0.addingTimeInterval(-60), calendarTitle: "Trabajo")

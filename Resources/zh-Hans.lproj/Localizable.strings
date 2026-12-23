@@ -355,3 +355,5 @@
 "Se reinicia en %@" = "%@后重置";
 "A este ritmo, se agota en %@" = "按此速度将在%@后用尽";
 "Leído hace %@" = "%@前读取";
+"Mover antes" = "前移";
+"Mover después" = "后移";

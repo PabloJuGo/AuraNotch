@@ -17,9 +17,11 @@ public struct HomeView: View {
     let media: MediaService?, timer: TimerService?, calendar: CalendarService?
     let shelf: ShelfService?, battery: BatteryService?, clipboard: ClipboardService?, usage: UsageService?
     let now: () -> Date
+    let order: Binding<[String]>
     let onNavigate: (NotchModule) -> Void
 
     @State private var visible = false
+    @State private var drag = HomeDrag()
     @Environment(\.auraPanelOpen) private var panelOpen
     @Environment(\.auraMotion) private var motionOverride
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -27,10 +29,10 @@ public struct HomeView: View {
 
     public init(media: MediaService? = nil, timer: TimerService? = nil, calendar: CalendarService? = nil,
                 shelf: ShelfService? = nil, battery: BatteryService? = nil, clipboard: ClipboardService? = nil, usage: UsageService? = nil,
-                now: @escaping () -> Date = Date.init, onNavigate: @escaping (NotchModule) -> Void) {
+                now: @escaping () -> Date = Date.init, order: Binding<[String]> = .constant([]), onNavigate: @escaping (NotchModule) -> Void) {
         self.media = media; self.timer = timer; self.calendar = calendar; self.shelf = shelf; self.battery = battery
         self.clipboard = clipboard; self.usage = usage
-        self.now = now; self.onNavigate = onNavigate
+        self.now = now; self.order = order; self.onNavigate = onNavigate
     }
 
     private var inputs: HomeInputs {
@@ -96,28 +98,31 @@ public struct HomeView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: Space.sm) {
                 header
-                if cards.contains(.media), let media { mediaCard(media).transition(Motion.contentTransition(motion)) }
-                if cards.contains(.timer), let timer { timerCard(timer).transition(Motion.contentTransition(motion)) }
-                // Por parejas, con la misma altura; si son impares, la última ocupa todo el ancho.
-                let small = cards.filter { ![.media, .timer].contains($0) }
-                ForEach(Array(stride(from: 0, to: small.count, by: 2)), id: \.self) { i in
-                    HStack(alignment: .top, spacing: Space.sm) {
-                        ForEach(small[i..<min(i + 2, small.count)], id: \.self) { smallCard($0).transition(Motion.contentTransition(motion)) }
+                let full = HomeModel.fullOrder(order.wrappedValue)
+                // Durante el arrastre manda su orden, pero solo con las tarjetas que sigan existiendo.
+                let shown = (drag.card == nil ? full : HomeModel.merge(drag.order, into: full)).filter(cards.contains)
+                HomeFlow(slots: drag.slots, lifted: drag.card, start: drag.start) {
+                    ForEach(shown, id: \.self) { c in
+                        ZStack { card(c) }
+                            .modifier(Draggable(card: c, cards: shown, drag: drag) { order.wrappedValue = HomeModel.merge($0, into: full).map(\.rawValue) })
+                            .transition(Motion.contentTransition(motion))
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
+                .coordinateSpace(.named(Draggable.space))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollClipDisabled(drag.card != nil || drag.landing != nil)  // la tarjeta en el aire no se corta en el borde
     }
 
-    @ViewBuilder private func smallCard(_ card: HomeCard) -> some View {
+    @ViewBuilder private func card(_ card: HomeCard) -> some View {
         switch card {
         case .event: if let calendar { eventsCard(calendar) }
         case .clipboard: if let clipboard { clipboardCard(clipboard) }
         case .usage: if let usage { usageCard(usage) }
         case .shelf: if let shelf { shelfCard(shelf) }
-        case .media, .timer: EmptyView()
+        case .media: if let media { mediaCard(media) }
+        case .timer: if let timer { timerCard(timer) }
         }
     }
 

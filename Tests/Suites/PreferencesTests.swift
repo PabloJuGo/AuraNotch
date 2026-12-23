@@ -101,6 +101,11 @@ func runPreferencesSuite(_ t: SelfCheck) {
     e.moveModules(from: IndexSet(integer: 4), to: 0)
     t.expect(e.settings.moduleOrder.first == .widgets && Set(e.settings.moduleOrder).count == NotchModule.allCases.count, "mover módulo")
 
+    let hd = freshDefaults(), hs = SettingsStore(defaults: hd)
+    hs.settings.homeOrder = ["shelf", "media"]
+    hs.flush()
+    t.expect(SettingsStore(defaults: hd).settings.homeOrder == ["shelf", "media"], "orden de Inicio persiste entre arranques")
+
     // Borrado completo
     var called = false
     a.onEraseAllData = { called = true }

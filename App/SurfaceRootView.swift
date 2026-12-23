@@ -28,6 +28,7 @@ import AuraUsage
     let usage = UsageService()
     var lyrics = LyricsService()
     var showLyrics: Binding<Bool> = .constant(false)
+    var homeOrder: Binding<[String]> = .constant([])
     var modules: () -> [NotchModule] = { NotchModule.allCases }
     var showCompactTitle: () -> Bool = { true }
     var accent: () -> AccentTheme = { .system }
@@ -152,7 +153,7 @@ private struct PanelHost: View {
                      calendar: on.contains(.calendar) ? bridge.calendar : nil, shelf: on.contains(.shelf) ? bridge.shelf : nil,
                      battery: on.contains(.widgets) ? bridge.battery : nil,
                      clipboard: on.contains(.clipboard) ? bridge.clipboard : nil,
-                     usage: on.contains(.usage) ? bridge.usage : nil,
+                     usage: on.contains(.usage) ? bridge.usage : nil, order: bridge.homeOrder,
                      onNavigate: { bridge.surface?.send(.selectModule($0)) })
         }
         else if m == .shelf, let shelf = bridge.shelf { ShelfView(service: shelf) }

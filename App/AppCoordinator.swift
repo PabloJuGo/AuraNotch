@@ -64,6 +64,7 @@ import Observation
         bridge.alerts = alerts; bridge.clipboard = clipboard
         bridge.media = media; bridge.timer = timer; bridge.widgets = widgets; bridge.calendar = calendar
         bridge.showLyrics = Binding(get: { [store] in store.settings.showLyrics }, set: { [store] in store.settings.showLyrics = $0 })
+        bridge.homeOrder = Binding(get: { [store] in store.settings.homeOrder }, set: { [store] in store.settings.homeOrder = $0 })
         bridge.modules = { [store] in store.settings.enabledModules }
         bridge.showCompactTitle = { [store] in store.settings.showCompactTitle }
         bridge.accent = { [store] in store.settings.accentTheme }

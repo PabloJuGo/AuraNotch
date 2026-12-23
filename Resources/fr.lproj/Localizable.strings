@@ -355,3 +355,5 @@
 "Se reinicia en %@" = "Réinitialisation dans %@";
 "A este ritmo, se agota en %@" = "À ce rythme, épuisé dans %@";
 "Leído hace %@" = "Lu il y a %@";
+"Mover antes" = "Déplacer avant";
+"Mover después" = "Déplacer après";

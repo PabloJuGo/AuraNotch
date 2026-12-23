@@ -6,8 +6,8 @@ import AuraUsage
 import AuraWidgets
 import Foundation
 
-/// Tarjetas posibles de Inicio, de más a menos relevante (el orden de `allCases` ES el orden de relevancia).
-public enum HomeCard: Int, CaseIterable, Equatable, Sendable {
+/// Tarjetas posibles de Inicio. El valor se guarda en los ajustes (`homeOrder`): no renombrar.
+public enum HomeCard: String, CaseIterable, Equatable, Sendable {
     case timer, media, event, clipboard, usage, shelf
 }
 

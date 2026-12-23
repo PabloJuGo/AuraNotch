@@ -355,3 +355,5 @@
 "Se reinicia en %@" = "Resets in %@";
 "A este ritmo, se agota en %@" = "At this pace, runs out in %@";
 "Leído hace %@" = "Read %@ ago";
+"Mover antes" = "Move earlier";
+"Mover después" = "Move later";

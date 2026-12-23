@@ -27,7 +27,7 @@ Aura Notch es una app nativa de macOS escrita en Swift (SwiftUI + AppKit) y sin 
 ## Características
 
 - **Notch cerrado con actividad en vivo.** Un ecualizador animado y el título de la canción aparecen junto al notch mientras suena algo, un temporizador muestra su cuenta atrás y los avisos breves (reunión próxima, cargador conectado, temporizador terminado) se deslizan al aparecer. La forma cerrada tiene un ancho fijo y simétrico, así que nunca crece con el título de la canción y tapa lo mínimo de tu barra de menús.
-- **Inicio.** La fecha y la batería de hoy, lo que suena con portada y controles, los eventos de hoy, los elementos recientes del portapapeles y tu estantería, de un vistazo.
+- **Inicio.** La fecha y la batería de hoy, lo que suena con portada y controles, los eventos de hoy, los elementos recientes del portapapeles y tu estantería, de un vistazo. Arrastra las tarjetas para colocarlas a tu gusto.
 - **Multimedia.** Música y Spotify: título, artista, progreso y búsqueda, reproducir/pausar/siguiente/anterior al estilo de macOS. Desliza dos dedos sobre el notch cerrado para cambiar de canción. La letra sincronizada, opcional, ilumina cada palabra según se canta. La portada de Spotify y la letra son lo único que la app descarga, y ambas se pueden desactivar.
 - **Estantería.** Arrastra archivos o enlaces hacia el notch y se abre para recibirlos. La estantería guarda referencias y nunca mueve ni borra tus originales. Abrir, mostrar en Finder, copiar la ruta, compartir o enviar por AirDrop, y volver a arrastrar los elementos hacia fuera. Conservarla entre sesiones es opcional.
 - **Calendario.** Tus próximos eventos, en solo lectura, mediante EventKit y con permiso explícito.

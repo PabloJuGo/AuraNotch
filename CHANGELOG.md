@@ -15,4 +15,5 @@
 - Módulo Usos: límites de los proveedores de T3 Code con anillos, marca del tiempo transcurrido y aviso si se agotan antes de reiniciarse. Resumen en Inicio y ⌘7.
 - Aspecto: Liquid Glass neutro en tarjetas, navegación y controles (macOS 26 o posterior); el color queda para la portada, los iconos y los datos. El fondo sigue negro.
 - Multimedia: barra de progreso que se puede pulsar y arrastrar, y posición real también con Música. En el notch cerrado, la portada sustituye al icono.
+- Inicio: las tarjetas se arrastran para colocarlas donde se quiera y el orden se recuerda (con VoiceOver, «Mover antes» y «Mover después»).
 - Los ajustes de movimiento de la app ahora también valen para el contenido del panel.
