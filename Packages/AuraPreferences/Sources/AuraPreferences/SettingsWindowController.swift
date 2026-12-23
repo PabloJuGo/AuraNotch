@@ -11,7 +11,7 @@ import SwiftUI
     public func show() {
         if window == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 480),
-                             styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+                             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
             w.title = String(localized: "Ajustes de Aura Notch")
             w.contentView = NSHostingView(rootView: SettingsView(store: store))
             w.isReleasedWhenClosed = false
