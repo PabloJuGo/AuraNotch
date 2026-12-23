@@ -24,6 +24,9 @@ final class SurfacePanel: NSPanel {
 
     override var canBecomeKey: Bool { allowsKey }
     override var canBecomeMain: Bool { false }
+    /// El vidrio se aviva cuando su ventana toma el teclado: así se ve igual antes y después de clicar.
+    /// shortcut: método privado de AppKit (no hay equivalente público); si desaparece, solo vuelve el cambio de brillo.
+    @objc(_hasActiveAppearance) private var hasActiveAppearance: Bool { false }
     // AppKit empuja las ventanas fuera de la barra de menús; aquí queremos justo ahí.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 
