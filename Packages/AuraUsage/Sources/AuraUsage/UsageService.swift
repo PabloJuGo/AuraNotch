@@ -35,8 +35,8 @@ public struct ProviderUsage: Equatable, Sendable, Identifiable {
     public let id: String, name: String, plan: String?
     public let checkedAt: Date?
     public let windows: [UsageWindow]
-    /// El límite que manda en el día a día: el de sesión, o el primero que haya.
-    public var main: UsageWindow? { windows.first { $0.kind == "session" } ?? windows.first }
+    /// El que se enseña en grande: el semanal, o el primero que haya.
+    public var main: UsageWindow? { windows.first { $0.kind == "weekly" } ?? windows.first }
 }
 
 /// Lee los límites que T3 Code deja en `~/.t3/caches/<proveedor>.json`. Solo lectura, sin red y sin tocar credenciales.

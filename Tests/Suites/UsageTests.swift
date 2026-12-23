@@ -20,6 +20,8 @@ import Foundation
     func window(_ used: Double, left: TimeInterval) -> UsageWindow {
         UsageWindow(id: "s", kind: "session", label: "Session", usedPercent: used, resetsAt: now.addingTimeInterval(left), duration: 18_000)
     }
+    let weekly = Data(#"{"usageLimits":{"windows":[{"id":"s","kind":"session","usedPercent":1},{"id":"w","kind":"weekly","usedPercent":9},{"id":"m","kind":"weekly","usedPercent":3}]}}"#.utf8)
+    t.expect(UsageReader.parse(weekly, id: "x")?.main?.id == "w" && p?.main?.id == "five_hour", "uso: el principal es el semanal; sin él, el primero")
     t.expect(window(80, left: 9_000).elapsed(at: now) == 0.5, "uso: tiempo transcurrido")
     t.expect(window(80, left: 9_000).runsOut(read: now).map { abs($0.timeIntervalSince(now) - 2_250) < 1 } == true, "uso: se agota antes del reinicio")
     t.expect(window(40, left: 9_000).runsOut(read: now) == nil && window(3, left: 17_900).runsOut(read: now) == nil, "uso: llega bien, o es pronto para saberlo")

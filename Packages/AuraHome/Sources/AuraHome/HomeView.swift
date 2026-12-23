@@ -284,7 +284,7 @@ public struct HomeView: View {
         }
     }
 
-    /// Lo gastado en la sesión de cada proveedor; el detalle está en su módulo.
+    /// Lo gastado en la semana de cada proveedor; el detalle está en su módulo.
     private func usageCard(_ u: UsageService) -> some View {
         let shown = u.providers.prefix(3), date = now()
         let spoken = shown.map { "\($0.name) \(HomeStrings.percent(Int(($0.main?.used(at: date) ?? 0).rounded())))" }.joined(separator: ", ")
