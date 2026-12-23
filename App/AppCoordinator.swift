@@ -10,10 +10,11 @@ import AuraCalendar
 import AuraHome
 import AuraClipboard
 import AuraAlerts
+import AuraUsage
 import Observation
 
 /// Arranque y ciclo de vida (§6.4). Argumentos de desarrollo:
-/// `--selftest-window` verificación real de la ventana (sale con 0/1) · `--start-expanded` arranca abierta · `--start-module=<home|media|shelf|calendar|widgets>` · `--skip-onboarding` (capturas/pruebas).
+/// `--selftest-window` verificación real de la ventana (sale con 0/1) · `--start-expanded` arranca abierta · `--start-module=<home|media|shelf|calendar|widgets|clipboard|usage>` · `--skip-onboarding` (capturas/pruebas).
 @MainActor final class AppCoordinator {
     private let surface: SurfaceWindowController
     private let arguments: [String]
@@ -62,6 +63,7 @@ import Observation
         bridge.battery = battery
         bridge.alerts = alerts; bridge.clipboard = clipboard
         bridge.media = media; bridge.timer = timer; bridge.widgets = widgets; bridge.calendar = calendar
+        bridge.showLyrics = Binding(get: { [store] in store.settings.showLyrics }, set: { [store] in store.settings.showLyrics = $0 })
         bridge.modules = { [store] in store.settings.enabledModules }
         bridge.showCompactTitle = { [store] in store.settings.showCompactTitle }
         bridge.accent = { [store] in store.settings.accentTheme }
@@ -98,6 +100,8 @@ import Observation
         applyModuleEnablement()
         observeActivity()
         alertSources.start()
+        // Leído antes de la primera apertura: insertar su tarjeta a mitad del movimiento costaba un fotograma (medido).
+        if store.settings.enabledModules.contains(.usage) { bridge.usage.refresh() }
         let module = arguments.compactMap { $0.hasPrefix("--start-module=") ? NotchModule(rawValue: String($0.dropFirst(15))) : nil }.first
         if arguments.contains("--start-expanded") || module != nil { surface.send(.hotkey) }
         if let module { surface.send(.selectModule(module)) }

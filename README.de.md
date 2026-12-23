@@ -28,10 +28,11 @@ Aura Notch ist eine native macOS-App, geschrieben in Swift (SwiftUI + AppKit) un
 
 - **Geschlossener Notch mit Live-Aktivität.** Ein animierter Equalizer und der Titel erscheinen neben dem Notch, solange etwas läuft, ein Timer zeigt seinen Countdown, und kurze Hinweise (anstehender Termin, Ladegerät angeschlossen, Timer beendet) gleiten herein. Die geschlossene Form hat eine feste, symmetrische Breite: Sie wächst nie mit dem Songtitel und verdeckt so wenig wie möglich von Ihrer Menüleiste.
 - **Start.** Heutiges Datum und Akku, aktuelle Wiedergabe mit Cover und Steuerung, heutige Termine, letzte Einträge der Zwischenablage und Ihre Ablage – alles auf einen Blick.
-- **Medien.** Musik und Spotify: Titel, Interpret, Fortschritt und Vor-/Zurückspulen, Abspielen/Pause/Nächster/Vorheriger im macOS-Stil. Wischen Sie mit zwei Fingern über den geschlossenen Notch, um Titel zu überspringen. Spotify-Cover sind optional und das Einzige, was die App jemals herunterlädt.
+- **Medien.** Musik und Spotify: Titel, Interpret, Fortschritt und Vor-/Zurückspulen, Abspielen/Pause/Nächster/Vorheriger im macOS-Stil. Wischen Sie mit zwei Fingern über den geschlossenen Notch, um Titel zu überspringen. Optionale synchrone Songtexte heben jedes Wort beim Singen hervor. Spotify-Cover und Songtexte sind das Einzige, was die App lädt, und beides lässt sich abschalten.
 - **Ablage.** Ziehen Sie Dateien oder Links zum Notch, und er öffnet sich, um sie aufzunehmen. Die Ablage speichert Verweise und verschiebt oder löscht Ihre Originale nie. Öffnen, im Finder anzeigen, Pfad kopieren, teilen oder per AirDrop senden und Objekte wieder herausziehen. Die Speicherung über Sitzungen hinweg ist optional.
 - **Kalender.** Ihre nächsten Termine, nur lesend, über EventKit und mit ausdrücklicher Berechtigung.
 - **Widgets.** Timer, Lautstärke, Akku, Datum und Schnellaktionen in einem übersichtlichen zweispaltigen Raster.
+- **KI-Nutzung.** Mit T3 Code sehen Sie, wie viel vom Limit jedes Anbieters verbraucht ist, wann es zurückgesetzt wird und ob es vorher aufgebraucht ist.
 - **Zwischenablage-Verlauf (optional).** Text, Links und Bilder, nur im Arbeitsspeicher gehalten. Als vertraulich oder flüchtig markierte Einträge (etwa von Passwortverwaltungen) werden ignoriert; der Verlauf ist ausgeschaltet, bis Sie ihn aktivieren.
 - **Designs und Sprachen.** Wählen Sie eine Akzentfarbe und die Größe des geschlossenen Notch. Die Oberfläche ist auf Englisch, Spanisch, Französisch, Deutsch, brasilianischem Portugiesisch und vereinfachtem Chinesisch verfügbar.
 - **Gutes Systembürger-Verhalten.** Nicht aktivierendes Panel, das nie den Fokus stiehlt, globaler Kurzbefehl (`⌃⌥N`), Menüleistensymbol, Öffnen beim Anmelden, berücksichtigt *Bewegung reduzieren*, blendet sich über Vollbild-Apps aus (einstellbar) und verbraucht im Ruhezustand rund 0 % CPU.
@@ -62,15 +63,15 @@ Aura Notch ist eine native macOS-App, geschrieben in Swift (SwiftUI + AppKit) un
 | Allgemein | Öffnen beim Anmelden, Anzeigemodus, **Sprache der Benutzeroberfläche**, Akzentfarbe, Größe des geschlossenen Notch |
 | Interaktion | Öffnen beim Darüberfahren, per Klick oder mit dem globalen Kurzbefehl; Verzögerung beim Darüberfahren; Verhalten im Vollbild; Titel im geschlossenen Notch; Wischen zum Überspringen; Hinweise |
 | Animationen | Bewegung (dem System folgen, reduziert oder keine) |
-| Module | Start, Medien, Ablage, Kalender, Widgets und Zwischenablage aktivieren, deaktivieren und neu anordnen |
-| Datenschutz | Ablage zwischen Sitzungen behalten, Verlaufslimit, Spotify-Cover, alle Daten löschen |
+| Module | Start, Medien, Ablage, Kalender, Widgets, Zwischenablage und Nutzung aktivieren, deaktivieren und neu anordnen |
+| Datenschutz | Ablage zwischen Sitzungen behalten, Verlaufslimit, Spotify-Cover, Songtexte, alle Daten löschen |
 
 Eine Sprachänderung wird nach einem Neustart wirksam; die App bietet dafür die Schaltfläche **Jetzt neustarten** an.
 
 ## Datenschutz und Berechtigungen
 
 - Kein Account, keine Analyse, keine Telemetrie, keine Update-Prüfungen.
-- **Netzwerk:** Die einzige Anfrage betrifft das Spotify-Coverbild, und zwar von der Adresse, die Spotify selbst bereitstellt. Sie können sie unter Einstellungen → Datenschutz ausschalten.
+- **Netzwerk:** Nur zwei Dinge nutzen es. Das Spotify-Cover kommt von der Adresse, die Spotify selbst bereitstellt (standardmäßig an). Songtexte sind aus, bis Sie sie einschalten, und senden Titel, Interpret und Dauer an lrclib.net. Beides lässt sich unter Einstellungen → Datenschutz ausschalten.
 - **Berechtigungen werden nur angefragt, wenn Sie die Funktion nutzen, die sie benötigt:** *Automation*, um Musik und Spotify zu steuern (das Anzeigen des aktuellen Titels braucht keine Berechtigung), und *Kalender*, um Ihre Termine aufzulisten (nur lesend).
 - Die Ablage speichert Verweise auf Ihre Dateien, der Zwischenablage-Verlauf liegt nur im Arbeitsspeicher, und **Einstellungen → Datenschutz → Alle Daten löschen** entfernt alles.
 
@@ -89,7 +90,7 @@ swift run AuraNotch                # run without packaging (no Calendar/Automati
 Scripts/package-app.sh             # builds dist/AuraNotch.app (release, ad-hoc signed)
 ```
 
-Nützliche Flags: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard>`.
+Nützliche Flags: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard|usage>`.
 
 Hinweise zur Architektur finden Sie in [ARCHITECTURE.md](ARCHITECTURE.md), Designentscheidungen in [Docs/decisions](Docs/decisions) (Spanisch).
 

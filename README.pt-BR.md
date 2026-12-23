@@ -28,10 +28,11 @@ O Aura Notch é um app nativo para macOS escrito em Swift (SwiftUI + AppKit), se
 
 - **Notch fechado com atividade ao vivo.** Um equalizador animado e o título da faixa aparecem ao lado do notch enquanto algo toca, um temporizador mostra a contagem regressiva e avisos curtos (reunião próxima, carregador conectado, temporizador concluído) deslizam para dentro. A forma fechada tem largura fixa e simétrica, então nunca cresce com o título da música e cobre o mínimo possível da sua barra de menus.
 - **Início.** Data e bateria de hoje, o que está tocando com capa e controles de reprodução, eventos de hoje, itens recentes da Área de Transferência e sua prateleira, tudo de relance.
-- **Mídia.** Música e Spotify: título, artista, progresso e busca, reproduzir/pausar/próxima/anterior no estilo macOS. Deslize dois dedos sobre o notch fechado para pular faixas. A capa do Spotify é opcional e é a única coisa que o app baixa.
+- **Mídia.** Música e Spotify: título, artista, progresso e busca, reproduzir/pausar/próxima/anterior no estilo macOS. Deslize dois dedos sobre o notch fechado para pular faixas. Letras sincronizadas opcionais iluminam cada palavra conforme é cantada. A capa do Spotify e as letras são as únicas coisas que o app baixa, e ambas podem ser desativadas.
 - **Prateleira.** Arraste arquivos ou links em direção ao notch e ele se abre para recebê-los. A prateleira guarda referências, nunca move nem apaga seus originais. Abra, mostre no Finder, copie o caminho, compartilhe ou envie por AirDrop e arraste os itens de volta para fora. Manter os itens entre sessões é opcional.
 - **Calendário.** Seus próximos eventos, somente leitura, usando EventKit com permissão explícita.
 - **Widgets.** Temporizador, volume, bateria, data e ações rápidas, organizados em uma grade organizada de duas colunas.
+- **Uso de IA.** Se você usa o T3 Code, veja quanto já gastou do limite de cada provedor, quando ele reinicia e se vai acabar antes.
 - **Histórico da Área de Transferência (opcional).** Texto, links e imagens, guardados apenas na memória. Ignora itens marcados como ocultos ou transitórios (como os de gerenciadores de senhas) e fica desligado até você ativá-lo.
 - **Temas e idiomas.** Escolha uma cor de destaque e o tamanho do notch fechado. A interface está disponível em inglês, espanhol, francês, alemão, português do Brasil e chinês simplificado.
 - **Bom cidadão.** Painel que não ativa a janela e nunca rouba o foco, atalho global (`⌃⌥N`), ícone na barra de menus, abrir ao fazer login, respeita *Reduzir Movimento*, some sobre apps em tela inteira (configurável) e fica em cerca de 0% de CPU quando ocioso.
@@ -62,15 +63,15 @@ Abra os **Ajustes** pela engrenagem no cabeçalho do painel ou pelo ícone na ba
 | Geral | Abrir ao fazer login, modo de tela, **idioma da interface**, cor de destaque, tamanho do notch fechado |
 | Interação | Abrir ao passar o ponteiro, ao clicar ou com o atalho global; atraso ao passar o ponteiro; comportamento em tela inteira; título no notch fechado; deslizar para pular; avisos |
 | Animações | Movimento (seguir o sistema, reduzido ou nenhum) |
-| Módulos | Ativar, desativar e reordenar Início, Mídia, Prateleira, Calendário, Widgets e Área de Transferência |
-| Privacidade | Manter a prateleira entre sessões, limite do histórico, capa do Spotify, apagar todos os dados |
+| Módulos | Ativar, desativar e reordenar Início, Mídia, Prateleira, Calendário, Widgets, Área de Transferência e Uso |
+| Privacidade | Manter a prateleira entre sessões, limite do histórico, capa do Spotify, letras, apagar todos os dados |
 
 A mudança de idioma só tem efeito após reiniciar; o app oferece um botão **Reiniciar agora**.
 
 ## Privacidade e permissões
 
 - Sem conta, sem análise de dados, sem telemetria, sem verificação de atualizações.
-- **Rede:** a única requisição é a imagem da capa do Spotify, a partir do endereço que o próprio Spotify fornece. Você pode desativá-la em Ajustes → Privacidade.
+- **Rede:** só duas coisas a usam. A capa do Spotify vem do endereço que o próprio Spotify fornece (ativada por padrão). As letras ficam desligadas até você ativá-las e enviam ao lrclib.net o título, o artista e a duração da música. Ambas podem ser desativadas em Ajustes → Privacidade.
 - **As permissões são solicitadas apenas quando você usa o recurso que precisa delas:** *Automação* para controlar a Música e o Spotify (ver o que está tocando não exige permissão) e *Calendários* para listar seus eventos (somente leitura).
 - A prateleira guarda referências aos seus arquivos, o histórico da Área de Transferência fica apenas na memória, e **Ajustes → Privacidade → Apagar todos os dados** limpa tudo.
 
@@ -89,7 +90,7 @@ swift run AuraNotch                # run without packaging (no Calendar/Automati
 Scripts/package-app.sh             # builds dist/AuraNotch.app (release, ad-hoc signed)
 ```
 
-Flags úteis: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard>`.
+Flags úteis: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard|usage>`.
 
 As notas de arquitetura estão em [ARCHITECTURE.md](ARCHITECTURE.md) e as decisões de design em [Docs/decisions](Docs/decisions) (em espanhol).
 

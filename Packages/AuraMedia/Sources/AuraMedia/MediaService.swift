@@ -203,6 +203,20 @@ public final class MediaService {
         entries[id] = e
         recompute()
         fetchArtwork(id)
+        // Música no manda la posición en sus avisos: sin ella no hay progreso ni letra sincronizada.
+        if pos == nil, !sameDisplay { Task { await syncPosition(id) } }
+    }
+
+    /// Pregunta la posición real al reproductor mostrado (al abrir el panel: corrige la deriva acumulada).
+    public func syncPosition() async { if let id = current?.providerID { await syncPosition(id) } }
+
+    private func syncPosition(_ id: String) async {
+        guard let item = entries[id]?.item, let source = providers.first(where: { $0.id == id }) as? MediaPositionSource,
+              let pos = await source.currentPosition(), var e = entries[id], let cur = e.item, sameTrack(cur, item) else { return }
+        let expected = position(of: e, at: now())
+        e.anchor = (pos, now(), cur.isPlaying)
+        entries[id] = e
+        if expected == nil || abs(expected! - pos) > 0.3 { positionEpoch += 1; renderRevision += 1 }
     }
 
     private func recompute() {
@@ -250,8 +264,13 @@ public final class MediaService {
     }
 
     public func seek(to position: TimeInterval) async {
-        guard let c = current else { return }
+        guard let c = current, let old = entries[c.providerID]?.anchor else { return }
+        // La barra y la letra saltan ya, sin esperar al reproductor; si falla, vuelven.
+        entries[c.providerID]?.anchor = (position, now(), c.item.isPlaying); positionEpoch += 1
         await perform(c.providerID) { try await $0.seek(to: position) }
+        if actionError != nil, let now = entries[c.providerID]?.item, sameTrack(now, c.item) {
+            entries[c.providerID]?.anchor = old; positionEpoch += 1
+        }
     }
 
     /// Para VoiceOver (ajustable): ±delta sobre la posición interpolada.

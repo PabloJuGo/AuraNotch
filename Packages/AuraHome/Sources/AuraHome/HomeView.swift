@@ -5,6 +5,7 @@ import AuraCore
 import AuraDesignSystem
 import AuraMedia
 import AuraShelf
+import AuraUsage
 import AuraWidgets
 import SwiftUI
 
@@ -14,7 +15,7 @@ import SwiftUI
 /// que solo existe mientras el temporizador corre y la vista está visible.
 public struct HomeView: View {
     let media: MediaService?, timer: TimerService?, calendar: CalendarService?
-    let shelf: ShelfService?, battery: BatteryService?, clipboard: ClipboardService?
+    let shelf: ShelfService?, battery: BatteryService?, clipboard: ClipboardService?, usage: UsageService?
     let now: () -> Date
     let onNavigate: (NotchModule) -> Void
 
@@ -25,15 +26,15 @@ public struct HomeView: View {
     private var motion: MotionPreference { .resolve(override: motionOverride, systemReduceMotion: reduceMotion) }
 
     public init(media: MediaService? = nil, timer: TimerService? = nil, calendar: CalendarService? = nil,
-                shelf: ShelfService? = nil, battery: BatteryService? = nil, clipboard: ClipboardService? = nil,
+                shelf: ShelfService? = nil, battery: BatteryService? = nil, clipboard: ClipboardService? = nil, usage: UsageService? = nil,
                 now: @escaping () -> Date = Date.init, onNavigate: @escaping (NotchModule) -> Void) {
         self.media = media; self.timer = timer; self.calendar = calendar; self.shelf = shelf; self.battery = battery
-        self.clipboard = clipboard
+        self.clipboard = clipboard; self.usage = usage
         self.now = now; self.onNavigate = onNavigate
     }
 
     private var inputs: HomeInputs {
-        HomeInputs(media: media, timer: timer, calendar: calendar, shelf: shelf, battery: battery, clipboard: clipboard, now: now())
+        HomeInputs(media: media, timer: timer, calendar: calendar, shelf: shelf, battery: battery, clipboard: clipboard, usage: usage, now: now())
     }
 
     public var body: some View {
@@ -89,30 +90,43 @@ public struct HomeView: View {
     // MARK: Con contenido
 
     /// Lecturas puntuales (sin listeners) al abrir el panel.
-    private func refreshReadings() { timer?.refresh(); battery?.refresh() }
+    private func refreshReadings() { timer?.refresh(); battery?.refresh(); usage?.refresh() }
 
     private func summary(_ cards: [HomeCard]) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: Space.md) {
+            VStack(alignment: .leading, spacing: Space.sm) {
                 header
                 if cards.contains(.media), let media { mediaCard(media).transition(Motion.contentTransition(motion)) }
                 if cards.contains(.timer), let timer { timerCard(timer).transition(Motion.contentTransition(motion)) }
-                // Evento y portapapeles comparten fila; si falta uno, el otro ocupa todo el ancho.
-                HStack(alignment: .top, spacing: Space.md) {
-                    if cards.contains(.event), let calendar { eventsCard(calendar).transition(Motion.contentTransition(motion)) }
-                    if cards.contains(.clipboard), let clipboard { clipboardCard(clipboard).transition(Motion.contentTransition(motion)) }
+                // Por parejas, con la misma altura; si son impares, la última ocupa todo el ancho.
+                let small = cards.filter { ![.media, .timer].contains($0) }
+                ForEach(Array(stride(from: 0, to: small.count, by: 2)), id: \.self) { i in
+                    HStack(alignment: .top, spacing: Space.sm) {
+                        ForEach(small[i..<min(i + 2, small.count)], id: \.self) { smallCard($0).transition(Motion.contentTransition(motion)) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                if cards.contains(.shelf), let shelf { shelfCard(shelf).transition(Motion.contentTransition(motion)) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    /// Fecha a la izquierda y la batería como pastilla discreta a la derecha.
+    @ViewBuilder private func smallCard(_ card: HomeCard) -> some View {
+        switch card {
+        case .event: if let calendar { eventsCard(calendar) }
+        case .clipboard: if let clipboard { clipboardCard(clipboard) }
+        case .usage: if let usage { usageCard(usage) }
+        case .shelf: if let shelf { shelfCard(shelf) }
+        case .media, .timer: EmptyView()
+        }
+    }
+
+    /// Saludo y fecha a la izquierda y la batería como pastilla discreta a la derecha.
     private var header: some View {
-        HStack {
-            Text(dateText).font(AuraFont.body).foregroundStyle(AuraColor.secondaryText.color)
+        HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+            Text(greeting).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(AuraColor.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
+            Text(dateText).font(AuraFont.body).foregroundStyle(AuraColor.secondaryText.color)
             Spacer(minLength: 0)
             if let battery { batteryPill(battery) }
         }
@@ -127,8 +141,8 @@ public struct HomeView: View {
                     .foregroundStyle((low ? AuraColor.warning : r.isCharging ? AuraColor.success : AuraColor.secondaryText).color)
                 if !pct.isEmpty { Text(pct).font(AuraFont.numeric).foregroundStyle(AuraColor.secondaryText.color) }
             }
-            .padding(.horizontal, Space.sm).padding(.vertical, 2)
-            .background(Capsule().fill(AuraColor.elevatedSurface.color))
+            .padding(.horizontal, Space.sm).padding(.vertical, 3)
+            .background { Color.clear.auraGlass(Capsule(), interactive: false) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([HomeStrings.battery + " " + pct, sub].filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: ", "))
         }
@@ -174,11 +188,12 @@ public struct HomeView: View {
         return HStack(spacing: Space.md) {
             Button { onNavigate(.media) } label: {
                 HStack(spacing: Space.md) {
-                    cover(item?.artworkData)
+                    ArtworkView(data: item?.artworkData, size: 68, radius: Radius.control)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(AuraFont.moduleTitle).foregroundStyle(AuraColor.primaryText.color).lineLimit(1)
+                        Text(title).font(.title3.weight(.bold)).foregroundStyle(AuraColor.primaryText.color).lineLimit(1)
                         Text(sub.isEmpty ? HomeStrings.nowPlaying : sub).font(AuraFont.body)
-                            .foregroundStyle(AuraColor.secondaryText.color).lineLimit(1)
+                            .foregroundStyle(.white.opacity(0.78)).lineLimit(1)
+                        NowPlayingLine(service: m).padding(.top, Space.xs + 2)
                     }
                     Spacer(minLength: 0)
                 }
@@ -190,35 +205,21 @@ public struct HomeView: View {
             .accessibilityHint(HomeStrings.hint(Strings.moduleTitle(.media)))
             // Solo con capacidad declarada (si falta permiso, no hay botón: Inicio nunca lo solicita).
             HStack(spacing: Space.xs) {
-                if controls?.previous == true { transportButton("backward.fill", HomeStrings.previous, 14) { await m.skip(forward: false) } }
+                if controls?.previous == true { TransportButton(symbol: "backward.fill", label: HomeStrings.previous, size: 14) { await m.skip(forward: false) } }
                 if controls?.playPause == true {
-                    transportButton(playing ? "pause.fill" : "play.fill", playing ? HomeStrings.pause : HomeStrings.play, 20) { await m.togglePlayPause() }
+                    TransportButton(symbol: playing ? "pause.fill" : "play.fill", label: playing ? HomeStrings.pause : HomeStrings.play, size: 17, glass: true) { await m.togglePlayPause() }
                 }
-                if controls?.next == true { transportButton("forward.fill", HomeStrings.next, 14) { await m.skip(forward: true) } }
+                if controls?.next == true { TransportButton(symbol: "forward.fill", label: HomeStrings.next, size: 14) { await m.skip(forward: true) } }
             }
         }
-        .padding(Space.sm)
-        .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(AuraColor.elevatedSurface.color))
+        .padding(Space.sm + 2)
+        .auraCard {
+            // Solo un reflejo de la portada, que se apaga antes de llegar a los controles.
+            ArtworkGlow(data: item?.artworkData, halo: false).opacity(playing ? 0.3 : 0.12)
+                .mask(LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: UnitPoint(x: 0.55, y: 0.5)))
+                .animation(.easeInOut(duration: 0.4), value: playing)
+        }
         .accessibilityElement(children: .contain)
-    }
-
-    private func cover(_ data: Data?) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.control - 4, style: .continuous)
-        return Group {
-            if let data, let img = NSImage(data: data) { Image(nsImage: img).resizable().scaledToFill() }
-            else {
-                Image(systemName: "music.note").font(.title3).foregroundStyle(AuraColor.secondaryText.color)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity).background(AuraColor.pressedSurface.color)
-            }
-        }
-        .frame(width: 52, height: 52).clipShape(shape).accessibilityHidden(true)
-    }
-
-    private func transportButton(_ symbol: String, _ label: String, _ size: CGFloat, _ action: @escaping @MainActor () async -> Void) -> some View {
-        Button { Task { await action() } } label: { Image(systemName: symbol).font(.system(size: size, weight: .semibold)) }
-            .buttonStyle(TransportButtonStyle())
-            .accessibilityLabel(label)
-            .help(label)
     }
 
     /// Eventos de hoy (hasta tres): toda la tarjeta lleva a Calendario.
@@ -231,11 +232,11 @@ public struct HomeView: View {
             case .error: HomeStrings.calendarError
             case .ready, .empty: HomeStrings.noEventsToday
             }
-            ListCard(title: HomeStrings.today, symbol: "calendar", label: "\(HomeStrings.today): \(text)",
+            ListCard(title: HomeStrings.today, module: .calendar, label: "\(HomeStrings.today): \(text)",
                      hint: HomeStrings.hint(Strings.moduleTitle(.calendar)), onTap: { onNavigate(.calendar) }) { emptyText(text) }
         } else {
             let spoken = events.map { c.accessibilityLabel($0) }.joined(separator: ". ")
-            ListCard(title: HomeStrings.today, symbol: "calendar", label: "\(HomeStrings.today): \(spoken)",
+            ListCard(title: HomeStrings.today, module: .calendar, label: "\(HomeStrings.today): \(spoken)",
                      hint: HomeStrings.hint(Strings.moduleTitle(.calendar)), onTap: { onNavigate(.calendar) }) {
                 ForEach(events, id: \.id) { e in
                     VStack(alignment: .leading, spacing: 0) {
@@ -252,11 +253,11 @@ public struct HomeView: View {
     @ViewBuilder private func clipboardCard(_ cb: ClipboardService) -> some View {
         let items = Array(cb.items.prefix(3))
         if items.isEmpty {
-            ListCard(title: HomeStrings.clipboard, symbol: "doc.on.clipboard", label: nil, hint: nil, onTap: nil) {
+            ListCard(title: HomeStrings.clipboard, module: .clipboard, label: nil, hint: nil, onTap: nil) {
                 emptyText(HomeStrings.clipboardEmpty)
             }
         } else {
-            ListCard(title: HomeStrings.clipboard, symbol: "doc.on.clipboard", label: nil, hint: nil, onTap: nil) {
+            ListCard(title: HomeStrings.clipboard, module: .clipboard, label: nil, hint: nil, onTap: nil) {
                 ForEach(items) { item in
                     Button { cb.copy(item.id) } label: {
                         Text(Self.summary(of: item)).font(AuraFont.body).foregroundStyle(AuraColor.primaryText.color)
@@ -278,11 +279,21 @@ public struct HomeView: View {
         }
     }
 
+    /// Lo gastado en la sesión de cada proveedor; el detalle está en su módulo.
+    private func usageCard(_ u: UsageService) -> some View {
+        let shown = u.providers.prefix(3), date = now()
+        let spoken = shown.map { "\($0.name) \(HomeStrings.percent(Int(($0.main?.used(at: date) ?? 0).rounded())))" }.joined(separator: ", ")
+        return ListCard(title: Strings.moduleTitle(.usage), module: .usage, label: "\(Strings.moduleTitle(.usage)): \(spoken)",
+                        hint: HomeStrings.hint(Strings.moduleTitle(.usage)), onTap: { onNavigate(.usage) }) {
+            HStack(spacing: Space.sm) { ForEach(shown) { UsageGlance(provider: $0, now: date) } }
+        }
+    }
+
     /// Estantería: nombres de los últimos elementos; toda la tarjeta lleva a ella.
     private func shelfCard(_ s: ShelfService) -> some View {
         let text = HomeStrings.shelfCount(s.items.count)
         let names = s.items.suffix(3).reversed().map(\.name).joined(separator: " · ")
-        return ListCard(title: HomeStrings.shelf, symbol: "tray.full", label: s.items.isEmpty ? HomeStrings.shelfEmpty : text,
+        return ListCard(title: HomeStrings.shelf, module: .shelf, label: s.items.isEmpty ? HomeStrings.shelfEmpty : text,
                         hint: HomeStrings.hint(Strings.moduleTitle(.shelf)), onTap: { onNavigate(.shelf) }) {
             if s.items.isEmpty { emptyText(HomeStrings.shelfEmpty) }
             else {
@@ -301,24 +312,25 @@ public struct HomeView: View {
 
 /// Tarjeta con título e icono arriba y contenido debajo. Con `onTap` es un único botón de navegación.
 private struct ListCard<Content: View>: View {
-    let title: String, symbol: String, label: String?, hint: String?, onTap: (() -> Void)?
+    let title: String, module: NotchModule, label: String?, hint: String?, onTap: (() -> Void)?
     @ViewBuilder let content: Content
     @State private var hovering = false
     @Environment(\.auraAccent) private var accent
 
     var body: some View {
-        let box = VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(spacing: Space.xs) {
-                Image(systemName: symbol).foregroundStyle(accent ?? AuraColor.accent.color)
-                Text(title).font(AuraFont.secondary).foregroundStyle(AuraColor.secondaryText.color)
+        let box = VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: module.symbolName).font(.system(size: 11, weight: .bold)).foregroundStyle(.black.opacity(0.85))
+                    .frame(width: 20, height: 20)
+                    .background((accent ?? module.tint).gradient, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                Text(title).font(AuraFont.compact).foregroundStyle(AuraColor.primaryText.color)
             }
             .accessibilityHidden(label != nil)
             content
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(Space.sm)
-        .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-            .fill((hovering && onTap != nil ? AuraColor.pressedSurface : AuraColor.elevatedSurface).color))
+        .auraCard(hovering: hovering && onTap != nil)
         .onHover { hovering = $0 }
         if let onTap {
             Button(action: onTap) { box.contentShape(Rectangle()) }
@@ -372,8 +384,7 @@ private struct HomeRow<Actions: View>: View {
             actions
         }
         .padding(.horizontal, Space.xs).padding(.vertical, Space.xs)
-        .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-            .fill((hovering ? AuraColor.pressedSurface : AuraColor.elevatedSurface).color))
+        .auraCard(hovering: hovering)
         .onHover { hovering = $0 }
     }
 }

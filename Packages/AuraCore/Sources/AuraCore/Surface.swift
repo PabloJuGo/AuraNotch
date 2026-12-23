@@ -2,7 +2,7 @@ import Foundation
 
 /// Módulos navegables del panel expandido.
 public enum NotchModule: String, CaseIterable, Sendable, Codable {
-    case home, media, shelf, calendar, widgets, clipboard
+    case home, media, shelf, calendar, widgets, clipboard, usage
 }
 
 /// Actividad dominante del estado compacto (máximo una a la vez, §3.4).

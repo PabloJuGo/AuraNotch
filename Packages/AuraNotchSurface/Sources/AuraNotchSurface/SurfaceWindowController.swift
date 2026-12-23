@@ -293,10 +293,10 @@ extension ScreenMetrics {
 
     // MARK: - Teclado
 
-    /// Teclas físicas 1…6 (⌘N elige el N-ésimo módulo activo; no depende de la distribución de teclado).
-    private static let digitKeys = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6]
+    /// Teclas físicas 1…7 (⌘N elige el N-ésimo módulo activo; no depende de la distribución de teclado).
+    private static let digitKeys = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7]
 
-    /// Escape (progresivo: submenú → panel), ←/→ (módulo anterior/siguiente) y ⌘1…⌘6 (módulo por posición). `true` = consumida.
+    /// Escape (progresivo: submenú → panel), ←/→ (módulo anterior/siguiente) y ⌘1…⌘7 (módulo por posición). `true` = consumida.
     /// Solo con el panel abierto; con un campo de texto en edición el panel ni la ofrece (ver `SurfacePanel.sendEvent`).
     public func handleKeyDown(_ event: NSEvent) -> Bool {
         guard model.isOpening else { return false }

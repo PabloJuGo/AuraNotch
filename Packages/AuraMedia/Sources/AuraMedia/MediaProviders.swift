@@ -13,6 +13,11 @@ public protocol MediaSourceOpenable: MediaProvider {
     func openSource() async -> Bool
 }
 
+public protocol MediaPositionSource: MediaProvider {
+    /// Posición actual en segundos; nil sin permiso o sin respuesta. Nunca debe mostrar diálogos ni lanzar la app.
+    func currentPosition() async -> TimeInterval?
+}
+
 /// Definición de un reproductor con script (Music, Spotify).
 public struct PlayerSpec: Sendable {
     public let id: String, bundleID: String, notification: String
@@ -28,7 +33,7 @@ public struct PlayerSpec: Sendable {
 /// Automation concedido. La portada también va por Apple Events, pero solo con el permiso ya concedido (`artworkLocation`).
 /// Limitación: Music/Spotify solo notifican al CAMBIAR, así que al arrancar `currentItem` es nil hasta el
 /// primer cambio de pista/estado.
-public class ScriptablePlayerProvider: MediaProvider, MediaAuthorizing, MediaSourceOpenable, MediaArtworkSource, @unchecked Sendable {
+public class ScriptablePlayerProvider: MediaProvider, MediaAuthorizing, MediaSourceOpenable, MediaArtworkSource, MediaPositionSource, @unchecked Sendable {
     public let id: String
     let spec: PlayerSpec
     let feed: PlayerFeed
@@ -170,6 +175,8 @@ public class ScriptablePlayerProvider: MediaProvider, MediaAuthorizing, MediaSou
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: spec.bundleID) else { return false }
         return (try? await NSWorkspace.shared.openApplication(at: url, configuration: .init())) != nil
     }
+
+    public func currentPosition() async -> TimeInterval? { await initialItem()?.position }
 
     /// Estado al arrancar (OJO: `st` no compila como variable en AppleScript; solo con Automation concedido; `is running` evita relanzar el reproductor). Una sola línea por campo.
     func initialItem() async -> MediaItem? {

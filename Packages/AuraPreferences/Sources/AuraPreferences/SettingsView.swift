@@ -246,9 +246,13 @@ public struct SettingsView: View {
                 .accessibilityValue("\(limit) elementos")
                 Toggle("Cargar la portada de Spotify", isOn: $store.settings.loadSpotifyArtwork)
                     .accessibilityLabel("Cargar la portada de Spotify")
-                Text("Es lo único que usa la red: descarga solo la imagen de la portada desde la dirección que da Spotify.")
+                Text("Descarga solo la imagen de la portada desde la dirección que da Spotify.")
                     .font(.caption).foregroundStyle(.secondary)
-            } footer: { Text("Aura Notch no usa analítica ni pide permisos por defecto; la única red es la portada de Spotify, que puedes desactivar. El shelf es temporal salvo que lo actives.") }
+                Toggle("Mostrar la letra de las canciones", isOn: $store.settings.showLyrics)
+                    .accessibilityLabel("Mostrar la letra de las canciones")
+                Text("Busca la letra en lrclib.net enviando el título, el artista y la duración de la canción.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } footer: { Text("Aura Notch no usa analítica ni pide permisos por defecto; solo usan la red la portada de Spotify y las letras, y puedes desactivarlas. El shelf es temporal salvo que lo actives.") }
             Section {
                 Button("Borrar todos los datos…", role: .destructive) { confirmErase = true }
             }
@@ -288,6 +292,7 @@ public struct SettingsView: View {
         switch m {
         case .home: String(localized: "Inicio"); case .media: String(localized: "Multimedia"); case .shelf: String(localized: "Estantería")
         case .calendar: String(localized: "Calendario"); case .widgets: String(localized: "Widgets"); case .clipboard: String(localized: "Portapapeles")
+        case .usage: String(localized: "Usos")
         }
     }
 }

@@ -23,6 +23,7 @@ public struct CompactContent: View {
     let detail: String?
     let progress: Double?
     let centerGap: CGFloat
+    let artwork: Data?
     @Environment(\.auraAccent) private var accent
     @Environment(\.auraMotion) private var motionOverride
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,17 +32,20 @@ public struct CompactContent: View {
     ///   - detail: texto muy breve (se trunca a una línea).
     ///   - progress: 0...1 opcional; se dibuja como anillo fino, sin animación propia.
     ///   - centerGap: ancho reservado al notch físico (`safeAreaInsets`/área auxiliar).
-    public init(activity: ActivityKind?, detail: String? = nil, progress: Double? = nil, centerGap: CGFloat = 0) {
-        self.activity = activity; self.detail = detail; self.progress = progress; self.centerGap = centerGap
+    ///   - artwork: portada de lo que suena; sustituye al icono y, sin texto, el ecualizador pasa a la derecha.
+    public init(activity: ActivityKind?, detail: String? = nil, progress: Double? = nil, centerGap: CGFloat = 0, artwork: Data? = nil) {
+        self.activity = activity; self.detail = detail; self.progress = progress; self.centerGap = centerGap; self.artwork = artwork
     }
 
     public var body: some View {
         if let activity {
             HStack(spacing: 0) {
-                icon(activity)
+                Group {
+                    if showsArtwork { ArtworkView(data: artwork, size: 20, radius: 5).opacity(activity == .media(playing: true) ? 1 : 0.5) } else { icon(activity) }
+                }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Color.clear.frame(width: centerGap)
-                trailing
+                trailing(activity)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.horizontal, Space.md)
@@ -51,6 +55,8 @@ public struct CompactContent: View {
             Color.clear.accessibilityHidden(true)
         }
     }
+
+    private var showsArtwork: Bool { if case .media = activity { artwork != nil } else { false } }
 
     private var isPlayingWaves: Bool {
         activity == .media(playing: true) && MotionPreference.resolve(override: motionOverride, systemReduceMotion: reduceMotion) == .full
@@ -66,7 +72,7 @@ public struct CompactContent: View {
         }
     }
 
-    @ViewBuilder private var trailing: some View {
+    @ViewBuilder private func trailing(_ activity: ActivityKind) -> some View {
         if let progress {
             ProgressRing(value: min(max(progress, 0), 1))
                 .frame(width: 14, height: 14)
@@ -76,6 +82,8 @@ public struct CompactContent: View {
                 .foregroundStyle(AuraColor.secondaryText.color)
                 .lineLimit(1)
                 .truncationMode(.tail)
+        } else if showsArtwork {
+            icon(activity)
         }
     }
 

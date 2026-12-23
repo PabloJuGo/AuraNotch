@@ -87,7 +87,8 @@ public struct ShelfView: View {
                   systemImage: "airplayaudio")
                 .font(AuraFont.secondary)
                 .foregroundStyle(unavailable ? AuraColor.warning.color : AuraColor.secondaryText.color)
-                .frame(maxWidth: .infinity).padding(.vertical, Space.xs)
+                .frame(maxWidth: .infinity).padding(.vertical, Space.sm)
+                .background { Color.clear.auraGlass(shape, tint: airDropTargeted ? AuraColor.accent.color.opacity(0.35) : nil) }
                 .overlay { shape.strokeBorder(airDropTargeted ? AuraColor.accent.color : AuraColor.secondaryText.color.opacity(0.4),
                                               style: StrokeStyle(lineWidth: airDropTargeted ? 2 : 1, dash: [4, 3])) }
                 .contentShape(shape)
@@ -106,7 +107,7 @@ public struct ShelfView: View {
     /// Alternativa al arrastre (teclado/VoiceOver): panel de apertura, sin permisos nuevos.
     private var addButton: some View {
         Button(action: chooseFiles) { Label(ShelfStrings.add, systemImage: "plus") }
-            .buttonStyle(AuraButtonStyle())
+            .buttonStyle(AuraButtonStyle(emphasis: .filled))
             .help(ShelfStrings.add)
             .accessibilityLabel(ShelfStrings.add)
     }
@@ -127,7 +128,7 @@ public struct ShelfView: View {
             Label(ShelfStrings.accepted(n), systemImage: "checkmark")
                 .font(AuraFont.compact).foregroundStyle(AuraColor.success.color)
                 .padding(.horizontal, Space.sm).padding(.vertical, Space.xs)
-                .background(Capsule().fill(AuraColor.elevatedSurface.color))
+                .background { Color.clear.auraGlass(Capsule(), interactive: false) }
                 .transition(.opacity)
         }
     }
@@ -226,7 +227,7 @@ struct ShelfCard: View {
         }
         .padding(Space.sm)
         .frame(width: 92)
-        .background(shape.fill(isSelected ? AuraColor.elevatedSurface.color : .clear))
+        .background { if isSelected { Color.clear.auraGlass(shape, tint: .white.opacity(0.22), interactive: false) } }
         .overlay { if focused { shape.strokeBorder(AuraColor.accent.color, lineWidth: 2) } }
         .contentShape(shape)
         .overlay {

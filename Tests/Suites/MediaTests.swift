@@ -83,7 +83,63 @@ func runMediaSuite(_ t: SelfCheck) {
     coalescence(t)
     distributedNotification(t)
     artworkBehavior(t)
+    lyricsBehavior(t)
+    seekBehavior(t)
     if let dir = ProcessInfo.processInfo.environment["AURA_MEDIA_RENDER_DIR"] { render(t, to: dir) }
+}
+
+/// Responde por ruta (`get`/`search`); sin entrada, falla como un 404 o la red caída.
+private final class FakeLyricsNet: ArtworkDataLoader, @unchecked Sendable {
+    var replies: [String: String] = [:], urls: [URL] = []
+    func data(from url: URL) async throws -> Data {
+        urls.append(url)
+        guard let r = replies[url.lastPathComponent] else { throw URLError(.badServerResponse) }
+        return Data(r.utf8)
+    }
+}
+
+@MainActor private func lyricsBehavior(_ t: SelfCheck) {
+    let l = LRC.parse("[ar:Alguien]\n[00:02.50] Uno\r\n[00:01][01:02.5] Dos veces\n[00:20.00]\n[00:21.00]\nsin marca\n[Coro] nada")
+    t.expect(l.map(\.time) == [1, 2.5, 20, 62.5] && l.map(\.text) == ["Dos veces", "Uno", "♪", "Dos veces"], "LRC: orden, repetidas y una sola pausa \(l.map(\.text))")
+    t.expect(LRC.parse("[offset:+500]\n[00:01.00] a").first?.time == 0.5, "LRC: offset")
+    let intro = LRC.parse("[00:09.00] a")
+    t.expect(intro.count == 2 && intro[0].isBreak && intro[0].words.last?.end == 9, "LRC: entrada instrumental")
+    t.expect(LRC.parse("[00:03.00]\n[00:04.00]").isEmpty, "LRC: solo huecos, sin letra")
+
+    let file = "lines:\n- text: It's \"ok\"\n  start_ms: 1000\n  end_ms: 2000\n  words:\n  - text: 'It''s '\n    start_ms: 1000\n  - text: \"\\\"ok\\\"\"\n    start_ms: 1500\n- text: una línea larguísima\n  partida en dos\n  start_ms: 9000\n  words:\n  - text: fin\n    start_ms: 9000\n"
+    let w = LRC.parseWords(file)
+    t.expect(w.map(\.text) == ["It's \"ok\"", "♪", "fin"], "palabras: comillas, línea partida y pausa \(w.map(\.text))")
+    t.expect(w.first?.words == [LyricWord(text: "It's ", start: 1, end: 1.5), LyricWord(text: "\"ok\"", start: 1.5, end: 2)], "palabras: tramos")
+    t.expect(LRC.parseWords(file.replacingOccurrences(of: "start_ms: 1500", with: "start_ms: 500")).isEmpty, "palabras: tiempos desordenados, se descarta")
+    t.expect(LRC.index(in: l, at: 0.5) == nil && LRC.index(in: l, at: 1) == 0 && LRC.index(in: l, at: 19.9) == 1 && LRC.index(in: l, at: 999) == 3, "LRC: línea actual")
+
+    let net = FakeLyricsNet(), s = LyricsService(loader: net)
+    func load(_ i: MediaItem) { var done = false; Task { await s.load(i); done = true }; pump(1, until: { done }) }
+    load(song()); t.expect(s.state == .failed, "letra: sin red, fallo")
+    net.replies["search"] = "[]"
+    load(song()); t.expect(s.state == .notFound, "letra: el fallo se reintenta y no hay nada")
+    let before = net.urls.count
+    load(song()); t.expect(net.urls.count == before, "letra: lo ya buscado sale de la caché")
+    net.replies["search"] = #"[{"duration":300,"syncedLyrics":"[00:01.00] otra versión"},{"duration":201,"syncedLyrics":"[00:01.00] hola"}]"#
+    load(MediaItem(title: "A+B (feat. X) - Remastered 2011", artist: "Y", duration: 200, isPlaying: true))
+    t.expect(s.state == .synced(LRC.parse("[00:01.00] hola")), "letra: descarta otra duración \(s.state)")
+    t.expect(net.urls.last?.query(percentEncoded: true)?.contains("track_name=A%2BB&") == true, "letra: título limpio y escapado \(net.urls.last?.absoluteString ?? "")")
+    net.replies["get"] = #"{"duration":200,"plainLyrics":"texto","syncedLyrics":null}"#; net.replies["search"] = "[]"
+    load(song("Plana")); t.expect(s.state == .plain("texto"), "letra: sin tiempos")
+}
+
+/// Al saltar, la posición cambia ya; si el reproductor falla, vuelve a la anterior.
+@MainActor private func seekBehavior(_ t: SelfCheck) {
+    let p = FakeProvider("spotify"), clock = Date(timeIntervalSince1970: 1_000)
+    let s = MediaService(providers: [p], now: { clock })
+    s.start(); pump(0.05)
+    p.send(song(pos: 10)); pump(0.2, until: { s.current != nil })
+    var d = false; Task { await s.seek(to: 90); d = true }; pump(0.5, until: { d })
+    t.expect(s.position(at: clock) == 90 && p.calls == ["seek 90.0"], "seek: posición inmediata")
+    p.failure = .timeout
+    d = false; Task { await s.seek(to: 150); d = true }; pump(0.5, until: { d })
+    t.expect(s.position(at: clock) == 90, "seek fallido: vuelve a la posición anterior")
+    s.stop()
 }
 
 @MainActor private func parsing(_ t: SelfCheck) {

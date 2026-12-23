@@ -69,6 +69,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var alertsEnabled = true
     // Red: la portada de Spotify se descarga de la URL que da Spotify
     public var loadSpotifyArtwork = true
+    /// Las letras envían título y artista a lrclib.net: empieza apagado y se activa a propósito.
+    public var showLyrics = false
     // Privacidad
     public var persistShelf = false
     public var historyLimit = 50

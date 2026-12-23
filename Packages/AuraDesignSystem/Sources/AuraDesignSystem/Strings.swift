@@ -14,6 +14,7 @@ public enum Strings {
         case .calendar: tr("Calendario")
         case .widgets: tr("Widgets")
         case .clipboard: tr("Portapapeles")
+        case .usage: tr("Usos")
         }
     }
 

@@ -60,7 +60,11 @@ public struct ControlChrome<Label: View>: View {
             .foregroundStyle(look.foreground.color.opacity(look.foregroundOpacity))
             .padding(.horizontal, Space.sm)
             .frame(minWidth: 28, minHeight: 28)
-            .background { if let bg = look.background { shape.fill(bg.color) } }
+            .background {
+                if let bg = look.background {
+                    Color.clear.auraGlass(shape, tint: state == .normal ? nil : bg.color)
+                }
+            }
             .overlay { if ring { shape.strokeBorder(accent ?? AuraColor.accent.color, lineWidth: 2) } }
             .contentShape(shape)
             .accessibilityValue(statusText)

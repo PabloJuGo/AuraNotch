@@ -28,10 +28,11 @@ Aura Notch es una app nativa de macOS escrita en Swift (SwiftUI + AppKit) y sin 
 
 - **Notch cerrado con actividad en vivo.** Un ecualizador animado y el título de la canción aparecen junto al notch mientras suena algo, un temporizador muestra su cuenta atrás y los avisos breves (reunión próxima, cargador conectado, temporizador terminado) se deslizan al aparecer. La forma cerrada tiene un ancho fijo y simétrico, así que nunca crece con el título de la canción y tapa lo mínimo de tu barra de menús.
 - **Inicio.** La fecha y la batería de hoy, lo que suena con portada y controles, los eventos de hoy, los elementos recientes del portapapeles y tu estantería, de un vistazo.
-- **Multimedia.** Música y Spotify: título, artista, progreso y búsqueda, reproducir/pausar/siguiente/anterior al estilo de macOS. Desliza dos dedos sobre el notch cerrado para cambiar de canción. La portada de Spotify es opcional y es lo único que la app descarga.
+- **Multimedia.** Música y Spotify: título, artista, progreso y búsqueda, reproducir/pausar/siguiente/anterior al estilo de macOS. Desliza dos dedos sobre el notch cerrado para cambiar de canción. La letra sincronizada, opcional, ilumina cada palabra según se canta. La portada de Spotify y la letra son lo único que la app descarga, y ambas se pueden desactivar.
 - **Estantería.** Arrastra archivos o enlaces hacia el notch y se abre para recibirlos. La estantería guarda referencias y nunca mueve ni borra tus originales. Abrir, mostrar en Finder, copiar la ruta, compartir o enviar por AirDrop, y volver a arrastrar los elementos hacia fuera. Conservarla entre sesiones es opcional.
 - **Calendario.** Tus próximos eventos, en solo lectura, mediante EventKit y con permiso explícito.
 - **Widgets.** Temporizador, volumen, batería, fecha y acciones rápidas, dispuestos en una rejilla ordenada de dos columnas.
+- **Uso de IA.** Si usas T3 Code, muestra cuánto llevas gastado del límite de cada proveedor, cuándo se reinicia y si te vas a quedar sin cupo antes.
 - **Historial del portapapeles (opcional).** Texto, enlaces e imágenes, guardados solo en memoria. Ignora los elementos marcados como ocultos o transitorios (como los de los gestores de contraseñas) y está desactivado hasta que lo actives.
 - **Temas e idiomas.** Elige un color de acento y el tamaño del notch cerrado. La interfaz está disponible en inglés, español, francés, alemán, portugués de Brasil y chino simplificado.
 - **Buen ciudadano.** Panel que no se activa y nunca roba el foco, atajo global (`⌃⌥N`), icono en la barra de menús, apertura al iniciar sesión, respeta *Reducir movimiento*, se oculta sobre apps a pantalla completa (configurable) y en reposo consume cerca de un 0 % de CPU.
@@ -62,15 +63,15 @@ Abre **Ajustes** desde el engranaje de la cabecera del panel o desde el icono de
 | General | Abrir al iniciar sesión, modo de pantalla, **idioma de la interfaz**, color de acento, tamaño del notch cerrado |
 | Interacción | Abrir al pasar el puntero, al hacer clic o con el atajo global; retraso al pasar el puntero; comportamiento en pantalla completa; título en el notch cerrado; deslizar para cambiar de canción; avisos |
 | Animaciones | Movimiento (seguir al sistema, reducido o sin animaciones) |
-| Módulos | Activar, desactivar y reordenar Inicio, Multimedia, Estantería, Calendario, Widgets y Portapapeles |
-| Privacidad | Conservar la estantería entre sesiones, límite del historial, portada de Spotify, borrar todos los datos |
+| Módulos | Activar, desactivar y reordenar Inicio, Multimedia, Estantería, Calendario, Widgets, Portapapeles y Usos |
+| Privacidad | Conservar la estantería entre sesiones, límite del historial, portada de Spotify, letras, borrar todos los datos |
 
 El cambio de idioma se aplica tras reiniciar; la app ofrece un botón **Reiniciar ahora**.
 
 ## Privacidad y permisos
 
 - Sin cuenta, sin analítica, sin telemetría, sin comprobación de actualizaciones.
-- **Red:** la única petición es la imagen de portada de Spotify, desde la dirección que expone el propio Spotify. Puedes desactivarla en Ajustes → Privacidad.
+- **Red:** solo la usan dos cosas. La portada de Spotify se descarga desde la dirección que expone el propio Spotify (activada por defecto). La letra está apagada hasta que la actives y envía a lrclib.net el título, el artista y la duración de la canción. Ambas se desactivan en Ajustes → Privacidad.
 - **Los permisos se piden solo cuando usas la función que los necesita:** *Automatización* para controlar Música y Spotify (ver qué suena no requiere permiso) y *Calendarios* para listar tus eventos (solo lectura).
 - La estantería guarda referencias a tus archivos, el historial del portapapeles vive solo en memoria y **Ajustes → Privacidad → Borrar todos los datos** lo elimina todo.
 
@@ -89,7 +90,7 @@ swift run AuraNotch                # run without packaging (no Calendar/Automati
 Scripts/package-app.sh             # builds dist/AuraNotch.app (release, ad-hoc signed)
 ```
 
-Opciones útiles: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard>`.
+Opciones útiles: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard|usage>`.
 
 Las notas de arquitectura están en [ARCHITECTURE.md](ARCHITECTURE.md) y las decisiones de diseño en [Docs/decisions](Docs/decisions) (en español).
 

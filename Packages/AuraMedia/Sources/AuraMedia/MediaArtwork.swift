@@ -16,12 +16,12 @@ public protocol MediaArtworkSource: MediaProvider {
     func artworkLocation() async -> ArtworkLocation?
 }
 
-/// Descarga de una portada remota. Inyectable: las pruebas no usan la red real.
+/// Descarga de una portada remota o de una letra. Inyectable: las pruebas no usan la red real.
 public protocol ArtworkDataLoader: Sendable {
     func data(from url: URL) async throws -> Data
 }
 
-/// Única petición de red de la app. Solo https, sin cookies ni caché en disco, tiempo límite corto y tamaño máximo.
+/// Red de la app (portadas y letras). Solo https, sin cookies ni caché en disco, tiempo límite corto y tamaño máximo.
 /// (ATS además bloquea cualquier redirección a http.)
 public struct URLSessionArtworkLoader: ArtworkDataLoader {
     private let session: URLSession

@@ -21,12 +21,13 @@ let package = Package(
         lib("AuraCalendar", ["AuraCore", "AuraDesignSystem"]),
         lib("AuraClipboard", ["AuraCore", "AuraDesignSystem"]),
         lib("AuraAlerts", ["AuraCore", "AuraDesignSystem"]),
-        lib("AuraHome", ["AuraCore", "AuraDesignSystem", "AuraMedia", "AuraWidgets", "AuraCalendar", "AuraShelf", "AuraPreferences", "AuraClipboard"]),
+        lib("AuraUsage", ["AuraCore", "AuraDesignSystem"]),
+        lib("AuraHome", ["AuraCore", "AuraDesignSystem", "AuraMedia", "AuraWidgets", "AuraCalendar", "AuraShelf", "AuraPreferences", "AuraClipboard", "AuraUsage"]),
         .executableTarget(name: "AuraNotch",
-                          dependencies: ["AuraCore", "AuraDesignSystem", "AuraNotchSurface", "AuraShelf", "AuraPreferences", "AuraMedia", "AuraWidgets", "AuraCalendar", "AuraHome", "AuraClipboard", "AuraAlerts"], path: "App"),
+                          dependencies: ["AuraCore", "AuraDesignSystem", "AuraNotchSurface", "AuraShelf", "AuraPreferences", "AuraMedia", "AuraWidgets", "AuraCalendar", "AuraHome", "AuraClipboard", "AuraAlerts", "AuraUsage"], path: "App"),
         // Suites compartidas por el runner (`swift run AuraSelfTests`) y por `swift test`. Ver ADR 0001 y 0004.
         .target(name: "AuraSuites",
-                dependencies: ["AuraCore", "AuraDesignSystem", "AuraNotchSurface", "AuraShelf", "AuraPreferences", "AuraMedia", "AuraWidgets", "AuraCalendar", "AuraHome", "AuraClipboard", "AuraAlerts"], path: "Tests/Suites"),
+                dependencies: ["AuraCore", "AuraDesignSystem", "AuraNotchSurface", "AuraShelf", "AuraPreferences", "AuraMedia", "AuraWidgets", "AuraCalendar", "AuraHome", "AuraClipboard", "AuraAlerts", "AuraUsage"], path: "Tests/Suites"),
         .executableTarget(name: "AuraSelfTests", dependencies: ["AuraCore", "AuraSuites"], path: "Tests/SelfTests"),
         .testTarget(name: "AuraTests", dependencies: ["AuraSelfTests", "AuraSuites"], path: "Tests/AuraTests"),
     ]

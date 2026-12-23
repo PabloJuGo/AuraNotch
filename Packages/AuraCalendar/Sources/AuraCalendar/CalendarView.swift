@@ -103,7 +103,7 @@ public struct CalendarView: View {
             }
             .padding(.vertical, Space.xs).padding(.horizontal, Space.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AuraColor.elevatedSurface.color, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .auraCard()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

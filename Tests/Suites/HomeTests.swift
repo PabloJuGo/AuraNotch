@@ -109,7 +109,8 @@ private let t0 = Date(timeIntervalSince1970: 1_792_000_000)  // instante fijo pa
     j.battery = BatteryGlimpse(percent: 5, isCharging: false, isLow: true)
     j.timer = .running(end: t0)
     j.clipboardCount = 1
-    t.expect(HomeModel.cards(j) == [.timer, .media, .event, .clipboard, .shelf], "todas, orden fijo")
+    j.hasUsage = true
+    t.expect(HomeModel.cards(j) == [.timer, .media, .event, .clipboard, .usage, .shelf], "todas, orden fijo")
 
     // Calendario: solo con servicio ya listo; sin permiso o cargando no aparece.
     let ev = CalendarEvent(id: "1", title: "Reunión", start: t0.addingTimeInterval(600), end: t0.addingTimeInterval(1800), calendarTitle: "Trabajo")

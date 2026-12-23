@@ -18,6 +18,7 @@ public enum Space {
 public enum Radius {
     public static let panel: CGFloat = 20
     public static let control: CGFloat = 10
+    public static let card: CGFloat = 14
     /// Compacto = cápsula: el radio inferior es la mitad del alto disponible.
     public static func compact(height: CGFloat) -> CGFloat { height / 2 }
 }
@@ -184,8 +185,9 @@ extension EnvironmentValues {
 }
 
 /// Lee la preferencia efectiva dentro de una vista: `let motion = MotionEnvironment()`.
-struct MotionEnvironment: DynamicProperty {
+public struct MotionEnvironment: DynamicProperty {
     @Environment(\.auraMotion) private var override
     @Environment(\.accessibilityReduceMotion) private var reduce
-    var value: MotionPreference { .resolve(override: override, systemReduceMotion: reduce) }
+    public init() {}
+    public var value: MotionPreference { .resolve(override: override, systemReduceMotion: reduce) }
 }

@@ -34,9 +34,13 @@ public struct ExpandedChrome<Content: View, Footer: View>: View {
                     .accessibilitySortPriority(3)
                 Spacer(minLength: Space.md)
                 ModuleNavBar(modules: modules, selection: module, onSelect: onSelect)
+                    .padding(3)
+                    .background { Color.clear.auraGlass(Capsule(), interactive: false) }
                     .accessibilitySortPriority(2)
                 Button(action: onOpenSettings) { Image(systemName: "gearshape") }
                     .buttonStyle(AuraButtonStyle())
+                    .frame(width: 34, height: 34)
+                    .background { Color.clear.auraGlass(Circle()) }
                     .help(Strings.settings)
                     .accessibilityLabel(Strings.settings)
                     .accessibilityHint(Strings.settingsHint)

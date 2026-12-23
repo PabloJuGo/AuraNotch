@@ -102,7 +102,7 @@ struct ClipboardRow: View {
             }
         }
         .padding(.horizontal, Space.sm).padding(.vertical, Space.xs)
-        .background(shape.fill(hovering ? AuraColor.elevatedSurface.color : .clear))
+        .background { if hovering { Color.clear.auraGlass(shape, interactive: false) } }
         .overlay { if focused { shape.strokeBorder(AuraColor.accent.color, lineWidth: 2) } }
         .contentShape(shape)
         .onHover { hovering = $0 }

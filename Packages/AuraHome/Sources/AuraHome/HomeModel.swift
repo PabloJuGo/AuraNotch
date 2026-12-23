@@ -2,12 +2,13 @@ import AuraCalendar
 import AuraClipboard
 import AuraMedia
 import AuraShelf
+import AuraUsage
 import AuraWidgets
 import Foundation
 
 /// Tarjetas posibles de Inicio, de más a menos relevante (el orden de `allCases` ES el orden de relevancia).
 public enum HomeCard: Int, CaseIterable, Equatable, Sendable {
-    case timer, media, event, clipboard, shelf
+    case timer, media, event, clipboard, usage, shelf
 }
 
 /// Lo mínimo de la batería para decidir si merece una tarjeta.
@@ -27,6 +28,7 @@ public struct HomeInputs: Equatable, Sendable {
     public var timer: TimerPhase = .idle
     public var hasNowPlaying = false
     public var hasUpcomingEvent = false
+    public var hasUsage = false
     public var clipboardCount = 0
     /// El módulo está activo: su tarjeta se muestra siempre, con un texto de estado si no hay contenido.
     public var calendarEnabled = false, shelfEnabled = false, clipboardEnabled = false
@@ -46,6 +48,7 @@ public enum HomeModel {
         if i.hasNowPlaying { out.append(.media) }
         if i.hasUpcomingEvent || i.calendarEnabled { out.append(.event) }
         if i.clipboardCount > 0 || i.clipboardEnabled { out.append(.clipboard) }
+        if i.hasUsage { out.append(.usage) }
         if i.shelfCount > 0 || i.shelfEnabled { out.append(.shelf) }
         return out
     }
@@ -83,8 +86,9 @@ public enum HomeModel {
 extension HomeInputs {
     /// Lectura puntual de los servicios reales (nil = módulo desactivado). No dispara permisos ni cargas.
     @MainActor public init(media: MediaService?, timer: TimerService?, calendar: CalendarService?,
-                           shelf: ShelfService?, battery: BatteryService?, clipboard: ClipboardService? = nil, now: Date) {
+                           shelf: ShelfService?, battery: BatteryService?, clipboard: ClipboardService? = nil, usage: UsageService? = nil, now: Date) {
         self.init()
+        hasUsage = usage?.providers.isEmpty == false
         if let clipboard { clipboardCount = clipboard.items.count; clipboardEnabled = true }
         calendarEnabled = calendar != nil; shelfEnabled = shelf != nil
         if let timer { self.timer = timer.phase }

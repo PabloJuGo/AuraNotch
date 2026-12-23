@@ -62,7 +62,7 @@ struct WidgetCard: View {
         .padding(Space.md)
         .frame(minHeight: m.preferredSize.height, alignment: .topLeading)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(AuraColor.elevatedSurface.color, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        .auraCard()
         .opacity(entry.isUsable ? 1 : 0.6)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(m.name)

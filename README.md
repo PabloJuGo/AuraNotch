@@ -28,10 +28,11 @@ Aura Notch is a native macOS app written in Swift (SwiftUI + AppKit) with no thi
 
 - **Collapsed notch with live activity.** An animated equalizer and the track title appear beside the notch while something plays, a timer shows its countdown, and short alerts (upcoming meeting, charger connected, timer finished) slide in. The collapsed shape has a fixed, symmetric width, so it never grows with the song title and covers as little of your menu bar as possible.
 - **Home.** Today's date and battery, now playing with cover and transport controls, today's events, recent clipboard items and your shelf, in one glance.
-- **Media.** Music and Spotify: title, artist, progress and seeking, play/pause/next/previous in macOS style. Swipe two fingers over the collapsed notch to skip tracks. Spotify cover art is optional and is the only thing the app ever downloads.
+- **Media.** Music and Spotify: title, artist, progress and seeking, play/pause/next/previous in macOS style. Swipe two fingers over the collapsed notch to skip tracks. Optional synced lyrics highlight each word as it is sung. Spotify cover art and lyrics are the only things the app downloads, and both can be turned off.
 - **Shelf.** Drag files or links toward the notch and it opens to catch them. The shelf stores references, never moves or deletes your originals. Open, reveal in Finder, copy the path, share or send by AirDrop, and drag items back out. Persistence across sessions is opt-in.
 - **Calendar.** Your next events, read-only, using EventKit with explicit permission.
 - **Widgets.** Timer, volume, battery, date and quick actions, laid out on a tidy two-column grid.
+- **AI usage.** If you use T3 Code, see how much of each provider's limits you have spent, when they reset, and whether you will run out first.
 - **Clipboard history (opt-in).** Text, links and images, kept in memory only. It ignores items marked as concealed or transient (such as password managers) and is off until you enable it.
 - **Themes and languages.** Pick an accent color and the size of the collapsed notch. The interface is available in English, Spanish, French, German, Brazilian Portuguese and Simplified Chinese.
 - **Good citizen.** Non-activating panel that never steals focus, global shortcut (`⌃⌥N`), menu bar icon, launch at login, honours *Reduce Motion*, hides over full-screen apps (configurable), and idles at about 0% CPU.
@@ -62,15 +63,15 @@ Open **Settings** from the gear in the panel header or the menu bar icon.
 | General | Launch at login, display mode, **interface language**, accent color, collapsed notch size |
 | Interaction | Open on hover, on click or with the global shortcut; hover delay; full-screen behavior; title in the collapsed notch; swipe to skip; alerts |
 | Animations | Motion (follow the system, reduced or none) |
-| Modules | Enable, disable and reorder Home, Media, Shelf, Calendar, Widgets and Clipboard |
-| Privacy | Keep the shelf between sessions, history limit, Spotify cover art, erase all data |
+| Modules | Enable, disable and reorder Home, Media, Shelf, Calendar, Widgets, Clipboard and Usage |
+| Privacy | Keep the shelf between sessions, history limit, Spotify cover art, lyrics, erase all data |
 
 Changing the language takes effect after a restart; the app offers a **Restart Now** button.
 
 ## Privacy and permissions
 
 - No account, no analytics, no telemetry, no update checks.
-- **Network:** the only request is the Spotify cover image, from the address Spotify itself exposes. You can turn it off in Settings → Privacy.
+- **Network:** only two things use it. The Spotify cover image comes from the address Spotify itself exposes (on by default). Lyrics are off until you enable them, and send the song's title, artist and duration to lrclib.net. Both can be turned off in Settings → Privacy.
 - **Permissions are requested only when you use the feature that needs them:** *Automation* to control Music and Spotify (seeing what plays needs no permission), and *Calendars* to list your events (read-only).
 - The shelf keeps references to your files, the clipboard history lives in memory only, and **Settings → Privacy → Erase all data** wipes everything.
 
@@ -89,7 +90,7 @@ swift run AuraNotch                # run without packaging (no Calendar/Automati
 Scripts/package-app.sh             # builds dist/AuraNotch.app (release, ad-hoc signed)
 ```
 
-Useful flags: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard>`.
+Useful flags: `--skip-onboarding`, `--start-module=<home|media|shelf|calendar|widgets|clipboard|usage>`.
 
 Architecture notes live in [ARCHITECTURE.md](ARCHITECTURE.md), design decisions in [Docs/decisions](Docs/decisions) (Spanish).
 

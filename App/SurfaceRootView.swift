@@ -10,6 +10,7 @@ import AuraCalendar
 import AuraHome
 import AuraClipboard
 import AuraAlerts
+import AuraUsage
 
 /// Puente entre el controlador de ventana (CORE) y las vistas del design system (DESIGN).
 /// Es el único sitio que conoce a ambos; las vistas siguen siendo funciones puras de props.
@@ -24,6 +25,9 @@ import AuraAlerts
     var calendar: CalendarService?
     var alerts: AlertCenter?
     var clipboard: ClipboardService?
+    let usage = UsageService()
+    var lyrics = LyricsService()
+    var showLyrics: Binding<Bool> = .constant(false)
     var modules: () -> [NotchModule] = { NotchModule.allCases }
     var showCompactTitle: () -> Bool = { true }
     var accent: () -> AccentTheme = { .system }
@@ -68,33 +72,20 @@ struct SurfaceRootView: View {
         ZStack(alignment: .top) {
             shape.fill(AuraColor.surface.color)
             if compactOpacity > 0 {
-                // Refresco de 1 s SOLO mientras el temporizador corre; en reposo no hay ticks (§4.2.4).
-                Group {
-                    if bridge.timerIsRunning {
-                        TimelineView(.periodic(from: .now, by: 1)) { ctx in compact(at: ctx.date) }
-                    } else {
-                        compact(at: .now)
-                    }
-                }
-                .opacity(compactOpacity)
+                CompactHost(bridge: bridge, activity: compactActivity, centerGap: bridge.centerGap).opacity(compactOpacity)
             }
             // Contenido siempre vivo y oculto: crearlo a mitad de la apertura costaba ~3 fotogramas (medido).
-            do {
-                ExpandedChrome(module: lastModule, modules: bridge.modules(), topInset: bridge.topInset,
-                               onSelect: { bridge.surface?.send(.selectModule($0)) },
-                               onOpenSettings: { bridge.onOpenSettings() }) {
-                    moduleContent(lastModule)
-                }
-                .frame(width: model.expandedFrame.width, height: model.expandedFrame.height, alignment: .top)
+            // En su propia vista: este `body` corre en cada fotograma y no debe arrastrar al contenido.
+            PanelHost(bridge: bridge, module: lastModule, topInset: bridge.topInset, size: model.expandedFrame.size)
                 .frame(width: r.width, height: r.height, alignment: .top)
                 .environment(\.auraPanelOpen, expandedOpacity > 0.01)
                 .opacity(expandedOpacity)
                 .allowsHitTesting(p >= 1)
                 .accessibilityHidden(expandedOpacity < 0.01)
-            }
         }
         .clipShape(shape)
         .environment(\.auraAccent, accentOverride)
+        .environment(\.auraMotion, model.motion)
         .tint(accentOverride)
         .frame(width: r.width, height: r.height)
         .offset(x: r.minX)
@@ -102,6 +93,55 @@ struct SurfaceRootView: View {
         .ignoresSafeArea()
         .onChange(of: activeModule) { _, m in if let m { lastModule = m } }
         .onAppear { if let m = activeModule { lastModule = m } }
+    }
+
+    private var compactActivity: ActivityKind? {
+        if case .compact(let a) = model.state { a } else { nil }
+    }
+}
+
+/// Notch cerrado. Refresco de 1 s SOLO mientras el temporizador corre; en reposo no hay ticks (§4.2.4).
+private struct CompactHost: View {
+    let bridge: SurfaceBridge
+    let activity: ActivityKind?
+    let centerGap: CGFloat
+
+    var body: some View {
+        if bridge.timerIsRunning {
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in content(at: ctx.date) }
+        } else {
+            content(at: .now)
+        }
+    }
+
+    private func content(at date: Date) -> some View {
+        CompactContent(activity: activity, detail: bridge.compactDetail(at: date), centerGap: centerGap,
+                       artwork: bridge.media?.current?.item.artworkData)
+    }
+}
+
+/// Panel abierto: solo se reevalúa si cambian el módulo, el tamaño o los datos que lee, nunca por fotograma.
+private struct PanelHost: View {
+    let bridge: SurfaceBridge
+    let module: NotchModule
+    let topInset: CGFloat
+    let size: CGSize
+    private let motion = MotionEnvironment()
+
+    init(bridge: SurfaceBridge, module: NotchModule, topInset: CGFloat, size: CGSize) {
+        self.bridge = bridge; self.module = module; self.topInset = topInset; self.size = size
+    }
+
+    var body: some View {
+        ExpandedChrome(module: module, modules: bridge.modules(), topInset: topInset,
+                       onSelect: { bridge.surface?.send(.selectModule($0)) },
+                       onOpenSettings: { bridge.onOpenSettings() }) {
+            ZStack(alignment: .topLeading) {
+                moduleContent(module).id(module).transition(Motion.contentTransition(motion.value))
+            }
+            .animation(Motion.animation(.switchModule, motion.value), value: module)
+        }
+        .frame(width: size.width, height: size.height, alignment: .top)
     }
 
     @ViewBuilder private func moduleContent(_ m: NotchModule) -> some View {
@@ -112,22 +152,16 @@ struct SurfaceRootView: View {
                      calendar: on.contains(.calendar) ? bridge.calendar : nil, shelf: on.contains(.shelf) ? bridge.shelf : nil,
                      battery: on.contains(.widgets) ? bridge.battery : nil,
                      clipboard: on.contains(.clipboard) ? bridge.clipboard : nil,
+                     usage: on.contains(.usage) ? bridge.usage : nil,
                      onNavigate: { bridge.surface?.send(.selectModule($0)) })
         }
         else if m == .shelf, let shelf = bridge.shelf { ShelfView(service: shelf) }
-        else if m == .media, let media = bridge.media { MediaView(service: media) }
+        else if m == .media, let media = bridge.media { MediaView(service: media, lyrics: bridge.lyrics, showLyrics: bridge.showLyrics) }
         else if m == .widgets, let widgets = bridge.widgets { WidgetsView(registry: widgets) }
         else if m == .calendar, let calendar = bridge.calendar { CalendarView(service: calendar) }
         else if m == .clipboard, let clipboard = bridge.clipboard { ClipboardView(service: clipboard) }
+        else if m == .usage { UsageView(service: bridge.usage) }
         else { ModulePlaceholder(module: m) }
-    }
-
-    private func compact(at date: Date) -> some View {
-        CompactContent(activity: compactActivity, detail: bridge.compactDetail(at: date), centerGap: bridge.centerGap)
-    }
-
-    private var compactActivity: ActivityKind? {
-        if case .compact(let a) = model.state { a } else { nil }
     }
 }
 
